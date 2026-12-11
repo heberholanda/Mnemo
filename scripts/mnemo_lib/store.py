@@ -38,6 +38,15 @@ class Business:
     def save_state(self, state: dict) -> None:
         common.write_json(self.dir / "state.json", state)
 
+    def bind_notebook(self, notebook_id: str) -> None:
+        """Use an existing notebook. Sources made for another one are forgotten and everything is resent."""
+        state = self.state()
+        if state["notebook_id"] != notebook_id:
+            state.update(notebook_id=notebook_id, sources={}, stale=[], name=self.name)
+            self.save_state(state)
+            for path in sorted((self.dir / "themes").glob("*.md")):
+                self.enqueue(path.stem)
+
     def digest(self, theme: str) -> str:
         return common.sha(common.read_text(self.theme_path(theme)))
 
