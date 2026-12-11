@@ -34,9 +34,39 @@ def call(*args, timeout: int = 300) -> dict:
     except ValueError:
         data = {}
     if done.returncode != 0 or data.get("error"):
-        detail = data.get("message") or done.stderr.strip() or done.stdout.strip()
+        detail = data.get("message") or data.get("details", {}).get("error") or done.stderr.strip() or done.stdout.strip()
         raise NotebookError(f"{' '.join(args[:2])} failed ({done.returncode}): {detail[:300]}")
     return data
+
+
+BROWSERS = ("chrome", "msedge", "chromium")
+
+
+def signed_in() -> str:
+    """"" when NotebookLM accepts the saved sign-in, otherwise the reason it does not."""
+    try:
+        call("auth", "check", "--test", "--passive", timeout=60)
+    except NotebookError as error:
+        return str(error)
+    return ""
+
+
+def login(browser: str) -> int:
+    """Open the sign-in window. It saves the session by itself and waits up to five minutes."""
+    if os.environ.get("MNEMO_NOTEBOOKLM_CMD"):
+        command = base_command()
+    else:
+        version = common.config()["notebooklm_version"]
+        command = common.command("", ["uvx", "--from", f"notebooklm-py[browser]=={version}", "notebooklm"])
+    return common.run([*command, "login", "--browser", browser], timeout=420).returncode
+
+
+def list_notebooks() -> list:
+    return [{"id": n["id"], "title": n.get("title", "")} for n in call("list").get("notebooks", [])]
+
+
+def url(notebook_id: str) -> str:
+    return f"https://notebooklm.google.com/notebook/{notebook_id}"
 
 
 def ensure_notebook(title: str) -> str:
