@@ -9,6 +9,7 @@ from . import curate, project, worker
 from .store import all_businesses
 
 PR_CLOSED = re.compile(r"\bgh\s+pr\s+(merge|close)\b")
+SIGN_IN = re.compile(r"auth|login|log in|sign.?in|cookie|storage_state|expired|unauthori[sz]ed|\b40[13]\b", re.I)
 
 
 def _age(seconds: float) -> str:
@@ -27,7 +28,9 @@ def notices(current: curate.Project) -> list:
     stuck = [i for b in all_businesses() for i in b.queue() if i["attempts"] >= 2]
     if stuck:
         age = _age(time.time() - min(i["enqueued_at"] for i in stuck))
-        lines.append(f"Mnemo: sync still failing, {len(stuck)} item(s) pending for {age}: {stuck[0]['last_error'][:160]}")
+        error = stuck[0]["last_error"] or ""
+        hint = "the NotebookLM sign-in probably expired, run /mnemo:setup" if SIGN_IN.search(error) else error[:160]
+        lines.append(f"Mnemo: sync still failing, {len(stuck)} item(s) pending for {age}: {hint}")
     if current.data.get("review_failures", 0) >= 2:
         lines.append(f"Mnemo: reviews are failing: {current.data.get('last_review_error', '')[:160]}")
     if current.pending():
