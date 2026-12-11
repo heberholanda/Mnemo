@@ -1,6 +1,6 @@
 # Mnemo architecture
 
-**Status:** proposed, awaiting approval.
+**Status:** approved.
 
 ## Components
 
@@ -61,6 +61,8 @@ A failed item stays in the queue. After a second failure, the next session start
 ## Curation rules
 
 Allowed without asking: fix dates, merge duplicates, mark items superseded or obsolete. Deleting a file or rewriting an active decision goes to `pending-report.md` and waits for `/mnemo:review`.
+
+Automatic fixes to project documentation are committed by Mnemo on their own, touching only those files, and never pushed. Files with uncommitted changes are left alone.
 
 Only documentation, decisions and specs are synced. Source code, logs and generated files are not.
 
