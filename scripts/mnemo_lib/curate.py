@@ -124,7 +124,7 @@ def _prompt(current: Project, docs: dict, removed: list, full: bool, session: st
     return "\n\n".join(parts)
 
 
-def review(current: Project, full: bool, transcript: str = "") -> None:
+def review(current: Project, full: bool, transcript: str = "", edit: bool = True) -> None:
     """Run one review and queue what changed. Raises ReviewError without advancing state."""
     docs, changed, removed = current.changes()
     session = project.transcript_text(transcript)
@@ -149,7 +149,8 @@ def review(current: Project, full: bool, transcript: str = "") -> None:
         if session and answer.get("summary"):
             # One briefing per repository, replaced each session.
             common.write_text(business.dir / "sessions" / f"{common.slug(repo)}.md", project.redact(answer["summary"]))
-    current.add_pending(rules.apply_automatic(current.root, edits, docs))
+    if edit:
+        current.add_pending(rules.apply_automatic(current.root, edits, docs))
     after = project.documents(current.root)
     done = {"hashes": {n: common.sha(t) for n, t in after.items()}}
     if full:

@@ -25,13 +25,13 @@ def spawn(root, transcript: str = "") -> None:
         subprocess.Popen(args, creationflags=flags, **quiet)
 
 
-def process(current: curate.Project, force_full: bool = False, transcript: str = "") -> str:
+def process(current: curate.Project, force_full: bool = False, transcript: str = "", edit: bool = True) -> str:
     """Review one project. Returns an error message, or "" on success."""
     if not current.bootstrapped:
         return ""
     reason = "forced" if force_full else current.full_review_due()
     try:
-        curate.review(current, bool(reason), transcript)
+        curate.review(current, bool(reason), transcript, edit)
     except reviewer.ReviewError as error:
         common.log(f"{current.root}: {error}")
         current.save(review_failures=current.data.get("review_failures", 0) + 1, last_review_error=str(error))

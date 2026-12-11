@@ -51,8 +51,12 @@ class EndToEndTest(MnemoTest):
         self.assertEqual(code, 0, out)
         self.assertIn("stale: none", out)
         self.assertFalse((self.tmp / "nlm.json").exists(), "nothing is sent before approval")
+        self.answer({"themes": [{"theme": "decisions", "content": "- [2026-01-01 · active · shop] use SQLite"}],
+                     "edits": [{"file": "docs/decisions.md", "kind": "status", "old": "We use SQLite.",
+                                "new": "We use SQLite. (noted)", "reason": "r"}]})
         code, out = self.mnemo("bootstrap", "finish")
         self.assertEqual(code, 0, out)
+        self.assertEqual(self.git(self.repo, "log", "--pretty=%s").strip(), "initial", "nothing edited unapproved")
         self.assertIn("use SQLite", self.uploaded())
 
         # A pull request is closed while NotebookLM is down.

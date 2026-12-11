@@ -25,7 +25,7 @@ def _show_pending(current: curate.Project) -> None:
             print("\n".join(f"  {label} {line}" for line in text.splitlines()))
 
 
-def _curate(current: curate.Project, everything: bool) -> int:
+def _curate(current: curate.Project, everything: bool, edit: bool = True) -> int:
     roots = [current.root]
     if everything:
         registry = common.read_json(current.registry, {})
@@ -35,7 +35,7 @@ def _curate(current: curate.Project, everything: bool) -> int:
         return 1
     code = 0
     for root in roots:
-        error = worker.process(curate.Project(root), force_full=True)
+        error = worker.process(curate.Project(root), force_full=True, edit=edit)
         print(f"{root}: {'review failed: ' + error if error else 'reviewed'}")
         code = code or int(bool(error))
     return _report_sync(worker.drain_all()) or code
@@ -90,7 +90,8 @@ def run(args) -> int:
             _show_pending(current)
         elif args.command == "bootstrap":
             current.save(bootstrapped=True, last_full=0)
-            return _curate(current, False)
+            # The user already decided on the audit: consolidate without touching the documents.
+            return _curate(current, False, edit=False)
         elif args.command == "ask":
             return _ask(current, " ".join(args.question))
         elif args.command == "config":
