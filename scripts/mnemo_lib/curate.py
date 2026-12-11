@@ -94,15 +94,20 @@ def _batches(docs: dict):
         yield batch
 
 
+FULL_TASK = """This is a full review of every document: also look for contradictions between them, duplicates and
+obsolete content, and propose each cleanup in "edits"."""
+
+
 def _data(label: str, value) -> str:
     return f'<data name="{label}">\n{value}\n</data>'
 
 
-def _prompt(current: Project, docs: dict, removed: list) -> str:
+def _prompt(current: Project, docs: dict, removed: list, full: bool) -> str:
     business, repo = current.business, current.repo
     sections = {t: business.sections(t).get(repo, "") for t in common.THEMES}
     parts = [
         TASK.format(themes=", ".join(common.THEMES), repo=repo, today=time.strftime("%Y-%m-%d")),
+        *([FULL_TASK] if full else []),
         _data("current sections", json.dumps({t: s for t, s in sections.items() if s}, ensure_ascii=False)),
         *(_data(name, text) for name, text in docs.items()),
     ]
@@ -124,7 +129,7 @@ def review(current: Project, full: bool) -> None:
     model = reviewer.FULL if full else reviewer.LIGHT
     edits = []
     for batch in _batches(material) if material else [{}]:
-        answer = reviewer.ask_claude(_prompt(current, batch, removed), reviewer.CURATION_SCHEMA, model, current.root)
+        answer = reviewer.ask_claude(_prompt(current, batch, removed, full), reviewer.CURATION_SCHEMA, model, current.root)
         for entry in answer["themes"]:
             theme, content = entry["theme"], project.redact(entry["content"])
             old = business.sections(theme).get(repo, "")
