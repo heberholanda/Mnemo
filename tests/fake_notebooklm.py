@@ -7,7 +7,7 @@ from pathlib import Path
 args = [a for a in sys.argv[1:] if a != "--json"]
 store = Path(os.environ["FAKE_NLM"])
 data = json.loads(store.read_text()) if store.exists() else {"notebooks": {}, "next": 0}
-command = " ".join(args[:2]) if args[0] == "source" else args[0]
+command = " ".join(args[:2]) if args[0] in ("source", "auth") else args[0]
 if os.environ.get("FAKE_NLM_FAIL") in (command, "all"):
     print(json.dumps({"error": True, "message": "simulated outage"}))
     sys.exit(1)
@@ -25,6 +25,13 @@ def new_id():
 out = {}
 if command == "list":
     out = {"notebooks": [{"id": i, "title": n["title"]} for i, n in data["notebooks"].items()]}
+elif command == "auth check":
+    if os.environ.get("FAKE_NLM_SIGNED_OUT"):
+        print(json.dumps({"status": "error", "details": {"error": "Storage file not found"}}))
+        sys.exit(1)
+elif command == "login":
+    Path(os.environ["FAKE_NLM"]).with_suffix(".login").write_text(" ".join(args))
+    sys.exit(0)
 elif command == "create":
     ident = new_id()
     data["notebooks"][ident] = {"title": args[1], "sources": {}}
