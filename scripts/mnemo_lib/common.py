@@ -68,7 +68,7 @@ def log(message: str) -> None:
 
 
 @contextmanager
-def lock(name: str, stale_after: int = 3600):
+def lock(name: str, stale_after: int = 3600, wait: float = 0):
     """Yield True when this process owns the lock, False when another one does."""
     path = home() / f"{name}.lock"
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -77,11 +77,16 @@ def lock(name: str, stale_after: int = 3600):
             path.unlink()
     except OSError:
         pass
-    try:
-        os.close(os.open(path, os.O_CREAT | os.O_EXCL))
-    except FileExistsError:
-        yield False
-        return
+    deadline = time.monotonic() + wait
+    while True:
+        try:
+            os.close(os.open(path, os.O_CREAT | os.O_EXCL))
+            break
+        except (FileExistsError, PermissionError):  # Windows reports a file being deleted as denied
+            if time.monotonic() >= deadline:
+                yield False
+                return
+            time.sleep(0.05)
     try:
         yield True
     finally:

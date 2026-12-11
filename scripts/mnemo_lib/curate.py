@@ -28,11 +28,7 @@ class Project:
         self.data = common.read_json(self.registry, {}).get(str(self.root), {})
 
     def save(self, **changes) -> None:
-        with common.lock("registry", stale_after=30) as owned:
-            for _ in range(50):
-                if owned:
-                    break
-                time.sleep(0.1)
+        with common.lock("registry", stale_after=30, wait=5):
             everything = common.read_json(self.registry, {})
             self.data = {**everything.get(str(self.root), {}), **changes}
             everything[str(self.root)] = self.data
