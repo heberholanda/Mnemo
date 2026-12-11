@@ -1,0 +1,8 @@
+{
+  "name": "mnemo",
+  "version": "0.1.0",
+  "description": "Curates project memory and mirrors it to a NotebookLM notebook per business.",
+  "author": { "name": "Heber Holanda" },
+  "repository": "https://github.com/heberholanda/Mnemo",
+  "license": "MIT"
+}

@@ -1,0 +1,7 @@
+{
+  "name": "mnemo",
+  "owner": { "name": "Heber Holanda" },
+  "plugins": [
+    { "name": "mnemo", "source": "./", "description": "Project memory curation with a NotebookLM mirror." }
+  ]
+}
