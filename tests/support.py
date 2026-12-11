@@ -19,6 +19,9 @@ class MnemoTest(unittest.TestCase):
         self.setenv("MNEMO_HOME", str(self.tmp / "home"))
         self.setenv("CLAUDE_CONFIG_DIR", str(self.tmp / "claude"))
         self.setenv("MNEMO_CHILD", "")
+        self.setenv("FAKE_CLAUDE", str(self.tmp / "claude.json"))
+        self.setenv("MNEMO_CLAUDE_CMD", json.dumps([sys.executable, str(ROOT / "tests" / "fake_claude.py")]))
+        self.answer({"themes": [], "edits": []})
         self.setenv("FAKE_NLM", str(self.tmp / "nlm.json"))
         self.setenv("FAKE_NLM_FAIL", "")
         self.setenv("MNEMO_NOTEBOOKLM_CMD", json.dumps([sys.executable, str(ROOT / "tests" / "fake_notebooklm.py")]))
@@ -52,3 +55,11 @@ class MnemoTest(unittest.TestCase):
         data = json.loads((self.tmp / "nlm.json").read_text())
         return {n["title"]: sorted((s["title"], s["text"]) for s in n["sources"].values())
                 for n in data["notebooks"].values()}
+
+    def answer(self, answer, fail=False):
+        path = self.tmp / "claude.json"
+        data = json.loads(path.read_text()) if path.exists() else {}
+        path.write_text(json.dumps({**data, "answer": answer, "fail": fail}))
+
+    def calls(self):
+        return json.loads((self.tmp / "claude.json").read_text()).get("calls", [])
