@@ -1,4 +1,5 @@
 """Shared fixtures: an isolated MNEMO_HOME and throwaway git repositories."""
+import json
 import os
 import subprocess
 import sys
@@ -18,6 +19,9 @@ class MnemoTest(unittest.TestCase):
         self.setenv("MNEMO_HOME", str(self.tmp / "home"))
         self.setenv("CLAUDE_CONFIG_DIR", str(self.tmp / "claude"))
         self.setenv("MNEMO_CHILD", "")
+        self.setenv("FAKE_NLM", str(self.tmp / "nlm.json"))
+        self.setenv("FAKE_NLM_FAIL", "")
+        self.setenv("MNEMO_NOTEBOOKLM_CMD", json.dumps([sys.executable, str(ROOT / "tests" / "fake_notebooklm.py")]))
 
     def setenv(self, name, value):
         old = os.environ.get(name)
@@ -43,3 +47,8 @@ class MnemoTest(unittest.TestCase):
             (repo / path).write_text(text, encoding="utf-8", newline="\n")
         self.git(repo, "add", "-A")
         self.git(repo, "commit", "-qm", message)
+
+    def notebooks(self):
+        data = json.loads((self.tmp / "nlm.json").read_text())
+        return {n["title"]: sorted((s["title"], s["text"]) for s in n["sources"].values())
+                for n in data["notebooks"].values()}
