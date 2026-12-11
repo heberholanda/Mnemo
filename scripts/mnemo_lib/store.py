@@ -29,6 +29,7 @@ class Business:
         for name in sorted(sections):
             parts.append(f"<!-- repo:{name} -->\n{sections[name]}\n<!-- /repo -->")
         common.write_text(self.theme_path(theme), "\n\n".join(parts) + "\n" if sections else "")
+        self.save_state({**self.state(), "name": self.name})
         self.enqueue(theme)
 
     def state(self) -> dict:

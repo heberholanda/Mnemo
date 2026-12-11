@@ -3,7 +3,7 @@ import unittest
 
 from support import MnemoTest
 from mnemo_lib import sync
-from mnemo_lib.store import Business
+from mnemo_lib.store import Business, all_businesses
 
 
 class SyncTest(MnemoTest):
@@ -21,6 +21,12 @@ class SyncTest(MnemoTest):
         self.assertIn("use REST", text)
         self.assertNotIn("SQLite", text)
         self.assertEqual(shop.queue(), [])
+
+    def test_background_sync_keeps_the_business_name(self):
+        Business("Snipe X").set_section("product", "web", "- a")
+        [found] = all_businesses()
+        sync.drain(found)
+        self.assertIn("Mnemo · Snipe X", self.notebooks())
 
     def test_unchanged_content_is_not_queued(self):
         shop = Business("Shop")
