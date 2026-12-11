@@ -7,6 +7,7 @@ from . import common, project, reviewer, rules
 from .store import Business
 
 BATCH_CHARS = 300_000
+MIN_SESSION_CHARS = 1_500  # shorter sessions hold nothing worth a model call
 
 TASK = """Keep this repository's section of each business theme file current.
 Themes: {themes}. Return in "themes" only the themes that change, each with the complete new section.
@@ -102,7 +103,7 @@ def _data(label: str, value) -> str:
     return f'<data name="{label}">\n{value}\n</data>'
 
 
-def _prompt(current: Project, docs: dict, removed: list, full: bool) -> str:
+def _prompt(current: Project, docs: dict, removed: list, full: bool, session: str) -> str:
     business, repo = current.business, current.repo
     sections = {t: business.sections(t).get(repo, "") for t in common.THEMES}
     parts = [
@@ -116,20 +117,27 @@ def _prompt(current: Project, docs: dict, removed: list, full: bool) -> str:
     handoff = project.latest_handoff(current.root)
     if handoff:
         parts.append(_data("latest session handoff", handoff))
+    elif session:
+        parts.append('Also record the decisions and facts of this session in the themes, and return in "summary" '
+                     "a short briefing of it: what was done, decided and left open.")
+        parts.append(_data("session transcript", session))
     return "\n\n".join(parts)
 
 
-def review(current: Project, full: bool) -> None:
+def review(current: Project, full: bool, transcript: str = "") -> None:
     """Run one review and queue what changed. Raises ReviewError without advancing state."""
     docs, changed, removed = current.changes()
-    if not full and not changed and not removed:
+    session = project.transcript_text(transcript)
+    if len(session) < MIN_SESSION_CHARS or project.latest_handoff(current.root):
+        session = ""
+    if not full and not changed and not removed and not session:
         return
     material = docs if full else changed
     business, repo = current.business, current.repo
     model = reviewer.FULL if full else reviewer.LIGHT
     edits = []
-    for batch in _batches(material) if material else [{}]:
-        answer = reviewer.ask_claude(_prompt(current, batch, removed, full), reviewer.CURATION_SCHEMA, model, current.root)
+    for number, batch in enumerate(_batches(material) if material else [{}]):
+        answer = reviewer.ask_claude(_prompt(current, batch, removed, full, session if number == 0 else ""), reviewer.CURATION_SCHEMA, model, current.root)
         for entry in answer["themes"]:
             theme, content = entry["theme"], project.redact(entry["content"])
             old = business.sections(theme).get(repo, "")
@@ -138,6 +146,9 @@ def review(current: Project, full: bool) -> None:
                 continue
             business.set_section(theme, repo, content)
         edits += answer["edits"]
+        if session and answer.get("summary"):
+            # One briefing per repository, replaced each session.
+            common.write_text(business.dir / "sessions" / f"{common.slug(repo)}.md", project.redact(answer["summary"]))
     current.add_pending(rules.apply_automatic(current.root, edits, docs))
     after = project.documents(current.root)
     done = {"hashes": {n: common.sha(t) for n, t in after.items()}}

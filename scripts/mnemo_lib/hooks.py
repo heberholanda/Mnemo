@@ -55,4 +55,4 @@ def handle(event: str) -> None:
             worker.spawn(current.root)
     elif event == "session-end":
         # Claude Code allows about 1.5 s here, so even finding the project is left to the worker.
-        worker.spawn(cwd)
+        worker.spawn(cwd, payload.get("transcript_path") or "")

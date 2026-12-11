@@ -1,6 +1,8 @@
 """Which project this is, which documents it has, and what must never leave it."""
+import json
 import os
 import re
+import time
 from pathlib import Path
 
 from . import common
@@ -89,9 +91,29 @@ def documents(root: Path) -> dict:
 
 
 def latest_handoff(root: Path) -> str:
-    """The newest briefing left by a handoff plugin, if one is in use."""
+    """The briefing a handoff plugin wrote today, if one is in use."""
     briefings = sorted((root / "docs" / "handoffs").glob("*.md"), key=lambda p: p.stat().st_mtime)
-    return redact(common.read_text(briefings[-1])[:MAX_DOC_CHARS]) if briefings else ""
+    if not briefings or time.time() - briefings[-1].stat().st_mtime > 12 * 3600:
+        return ""
+    return redact(common.read_text(briefings[-1])[:MAX_DOC_CHARS])
+
+
+def transcript_text(path: str) -> str:
+    """What was said in a session, without tool calls or their output."""
+    said = []
+    for line in common.read_text(Path(path)).splitlines() if path else []:
+        try:
+            entry = json.loads(line)
+            role, content = entry["type"], entry["message"]["content"]
+        except (ValueError, KeyError, TypeError):
+            continue
+        if role not in ("user", "assistant") or entry.get("isMeta"):
+            continue
+        if isinstance(content, list):
+            content = "\n".join(c.get("text", "") for c in content if c.get("type") == "text")
+        if content.strip():
+            said.append(f"{role}: {content.strip()}")
+    return redact("\n\n".join(said))[-60_000:]
 
 
 def merged_prs_since(root: Path, commit: str) -> int:

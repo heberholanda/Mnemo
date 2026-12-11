@@ -68,7 +68,7 @@ Only documentation, decisions and specs are synced. Source code, logs and genera
 
 ## Handoff integration
 
-If a handoff plugin is present (for example `auto-handoff`, which writes `docs/handoffs/`), the review reads its latest briefing. Otherwise Mnemo writes its own summary.
+If a handoff plugin is present (for example `auto-handoff`, which writes `docs/handoffs/`), the review reads its latest briefing. Otherwise Mnemo summarizes the session transcript itself (text only, redacted), keeping one briefing per repository.
 
 ## Requirements and risks
 

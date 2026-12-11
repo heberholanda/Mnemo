@@ -1,3 +1,4 @@
+import json
 import unittest
 
 from support import MnemoTest
@@ -30,6 +31,20 @@ class CurateTest(MnemoTest):
         self.answer(themes(""))
         curate.review(current, full=False)
         self.assertIn("established", current.business.sections("decisions")["shop"])
+
+    def test_session_is_summarized_when_there_is_no_handoff(self):
+        current = self.project()
+        curate.review(current, full=False)
+        transcript = self.tmp / "t.jsonl"
+        said = [{"type": "user", "message": {"content": "We will charge monthly. " * 100}},
+                {"type": "assistant", "message": {"content": [{"type": "tool_use", "input": "SECRET"}]}}]
+        transcript.write_text("\n".join(json.dumps(line) for line in said), encoding="utf-8")
+        self.answer({**themes("- monthly billing"), "summary": "Billing decided."})
+        curate.review(current, False, str(transcript))
+        prompt = self.calls()[-1]["prompt"]
+        self.assertIn("charge monthly", prompt)
+        self.assertNotIn("SECRET", prompt)
+        self.assertEqual((current.business.dir / "sessions" / "shop.md").read_text(), "Billing decided.")
 
     def test_failed_review_is_retried(self):
         current = self.project()

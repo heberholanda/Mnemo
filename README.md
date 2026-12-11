@@ -61,6 +61,7 @@ Settings and data live in `~/.mnemo/`; set `MNEMO_HOME` to move them. See [docs/
 ## What leaves your machine
 
 - Markdown, reStructuredText, AsciiDoc and text files of the project, and Claude Code memories of type `project` or `reference`, are read by the reviewer (Claude).
+- Without a handoff plugin, the text of a finished session (no tool output) is also read by the reviewer to summarize it.
 - The consolidated theme files are uploaded to NotebookLM.
 - Source code is not uploaded. During `/mnemo:bootstrap` the reviewer may read it to check the documentation.
 

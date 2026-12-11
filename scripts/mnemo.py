@@ -15,7 +15,9 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(prog="mnemo")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("hook").add_argument("event", choices=["session-start", "session-end", "post-tool"])
-    commands.add_parser("worker").add_argument("--project", required=True)
+    background = commands.add_parser("worker")
+    background.add_argument("--project", required=True)
+    background.add_argument("--transcript", default="")
     commands.add_parser("curate").add_argument("--all", action="store_true")
     commands.add_parser("status")
     review = commands.add_parser("review")
@@ -35,7 +37,7 @@ def main(argv=None) -> int:
             print(json.dumps({"systemMessage": f"Mnemo hook failed: {error}"}))
         return 0
     if args.command == "worker":
-        worker.run(args.project)
+        worker.run(args.project, args.transcript)
         return 0
     return cli.run(args)
 

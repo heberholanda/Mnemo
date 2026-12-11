@@ -32,6 +32,7 @@ CURATION_SCHEMA = {
             "required": ["theme", "content"],
         }},
         "edits": {"type": "array", "items": _EDIT},
+        "summary": {"type": "string"},
     },
     "required": ["themes", "edits"],
 }
