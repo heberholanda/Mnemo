@@ -1,6 +1,7 @@
 """Bootstrap, a closed PR, sync, a simulated outage and the retry, through the real entry point."""
 import json
 import os
+import shutil
 import subprocess
 import sys
 import time
@@ -13,6 +14,7 @@ from mnemo_lib.store import Business
 ENTRY = str(ROOT / "scripts" / "mnemo.py")
 
 
+@unittest.skipUnless(shutil.which("uv"), "uv is required, as it is by the plugin")
 class EndToEndTest(MnemoTest):
     def mnemo(self, *args, stdin=""):
         done = subprocess.run([sys.executable, ENTRY, *args], cwd=self.repo, input=stdin,
@@ -20,7 +22,14 @@ class EndToEndTest(MnemoTest):
         return done.returncode, done.stdout + done.stderr
 
     def hook(self, event, **payload):
-        return self.mnemo("hook", event, stdin=json.dumps({"cwd": str(self.repo), **payload}))
+        """Run a hook exactly as hooks.json declares it, `uv run` included."""
+        declared = json.loads((ROOT / "hooks" / "hooks.json").read_text())["hooks"]
+        name = {"session-start": "SessionStart", "session-end": "SessionEnd", "post-tool": "PostToolUse"}[event]
+        entry = declared[name][0]["hooks"][0]
+        args = [a.replace("${CLAUDE_PLUGIN_ROOT}", str(ROOT)) for a in entry["args"]]
+        done = subprocess.run([shutil.which(entry["command"]), *args], cwd=self.repo, capture_output=True,
+                              input=json.dumps({"cwd": str(self.repo), **payload}), encoding="utf-8", timeout=120)
+        return done.returncode, done.stdout + done.stderr
 
     def wait_for(self, check, message):
         for _ in range(300):

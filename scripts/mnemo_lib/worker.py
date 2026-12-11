@@ -12,7 +12,10 @@ ENTRY = Path(__file__).resolve().parent.parent / "mnemo.py"
 
 def spawn(root, transcript: str = "") -> None:
     """Start a worker that outlives the session, and return at once."""
-    args = [sys.executable, str(ENTRY), "worker", "--project", str(root), "--transcript", transcript]
+    # Not sys.executable: under `uv run` it can live in a temporary environment that is
+    # deleted when the hook exits, taking the worker with it. Mnemo needs only the stdlib.
+    python = getattr(sys, "_base_executable", None) or sys.executable
+    args = [python, str(ENTRY), "worker", "--project", str(root), "--transcript", transcript]
     quiet = dict(stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                  close_fds=True, cwd=str(Path.home()))
     if os.name != "nt":

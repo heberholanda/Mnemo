@@ -1,6 +1,3 @@
-# /// script
-# requires-python = ">=3.9"
-# ///
 """Mnemo command line, used by the hooks, the skills and the background worker."""
 import argparse
 import json
