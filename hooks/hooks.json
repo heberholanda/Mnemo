@@ -1,0 +1,80 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "uv",
+            "args": [
+              "run",
+              "--no-project",
+              "--quiet",
+              "${CLAUDE_PLUGIN_ROOT}/scripts/mnemo.py",
+              "hook",
+              "session-start"
+            ]
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "uv",
+            "args": [
+              "run",
+              "--no-project",
+              "--quiet",
+              "${CLAUDE_PLUGIN_ROOT}/scripts/mnemo.py",
+              "hook",
+              "session-end"
+            ]
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "uv",
+            "args": [
+              "run",
+              "--no-project",
+              "--quiet",
+              "${CLAUDE_PLUGIN_ROOT}/scripts/mnemo.py",
+              "hook",
+              "post-tool"
+            ],
+            "if": "Bash(gh pr *)",
+            "async": true
+          }
+        ]
+      },
+      {
+        "matcher": "PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "uv",
+            "args": [
+              "run",
+              "--no-project",
+              "--quiet",
+              "${CLAUDE_PLUGIN_ROOT}/scripts/mnemo.py",
+              "hook",
+              "post-tool"
+            ],
+            "if": "PowerShell(gh pr *)",
+            "async": true
+          }
+        ]
+      }
+    ]
+  }
+}
