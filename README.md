@@ -16,11 +16,7 @@ Named after Mnemosyne, the Greek goddess of memory.
 
 - Claude Code, signed in.
 - [uv](https://docs.astral.sh/uv/) and git on your `PATH`.
-- A Google account for NotebookLM. Sign in once:
-
-```sh
-uvx --from "notebooklm-py[browser]==0.8.7" notebooklm login
-```
+- A Google account for NotebookLM. `/mnemo:setup` signs you in: it opens a browser window and saves the session when you finish.
 
 ## Install
 
@@ -29,12 +25,15 @@ uvx --from "notebooklm-py[browser]==0.8.7" notebooklm login
 /plugin install mnemo@mnemo
 ```
 
-Then, in each project, run `/mnemo:bootstrap`. It audits the documentation and shows a report. Nothing is changed or uploaded before you approve. Until a project is bootstrapped, Mnemo does nothing in it.
+Then, in each project, run `/mnemo:setup`. It asks which browser to sign in with, which business the repository belongs to, and whether to create a notebook or use one you already have. It finishes by offering to run `/mnemo:bootstrap`.
+
+`/mnemo:bootstrap` audits the documentation and shows a report. Nothing is changed or uploaded before you approve. Until a project is bootstrapped, Mnemo does nothing in it.
 
 ## Commands
 
 | Command | What it does |
 |---|---|
+| `/mnemo:setup` | Guided sign-in, business and notebook. |
 | `/mnemo:bootstrap` | Audit, approve, consolidate and create the notebook. |
 | `/mnemo:curate [all]` | Full review and sync now. |
 | `/mnemo:review` | Approve or discard changes Mnemo may not make alone. |
