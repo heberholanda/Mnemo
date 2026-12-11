@@ -35,7 +35,7 @@ elif command == "source add":
     data["notebooks"][option("-n")]["sources"][ident] = {"title": option("--title"), "text": text}
     out = {"source": {"id": ident}}
 elif command == "source list":
-    out = {"sources": [{"id": i} for i in data["notebooks"][option("-n")]["sources"]]}
+    out = {"sources": [{"id": i, "title": s["title"]} for i, s in data["notebooks"][option("-n")]["sources"].items()]}
 elif command == "source delete":
     del data["notebooks"][option("-n")]["sources"][args[2]]
 elif command == "ask":
