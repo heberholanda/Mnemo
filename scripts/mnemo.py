@@ -3,7 +3,7 @@ import argparse
 import json
 import sys
 
-from mnemo_lib import cli, hooks, worker
+from mnemo_lib import cli, hooks, notebook, worker
 
 
 def main(argv=None) -> int:
@@ -17,13 +17,16 @@ def main(argv=None) -> int:
     background.add_argument("--transcript", default="")
     commands.add_parser("curate").add_argument("--all", action="store_true")
     commands.add_parser("status")
+    commands.add_parser("doctor")
+    commands.add_parser("open")
+    commands.add_parser("login").add_argument("--browser", choices=notebook.BROWSERS, default="chrome")
     review = commands.add_parser("review")
     review.add_argument("--apply", default="")
     review.add_argument("--discard", default="")
     commands.add_parser("bootstrap").add_argument("step", choices=["audit", "finish"])
     commands.add_parser("ask").add_argument("question", nargs="+")
     config = commands.add_parser("config")
-    config.add_argument("key", nargs="?", choices=["business", "pr_threshold", "full_review_days"])
+    config.add_argument("key", nargs="?", choices=["business", "notebook", "pr_threshold", "full_review_days"])
     config.add_argument("value", nargs="?")
     args = parser.parse_args(argv)
 
