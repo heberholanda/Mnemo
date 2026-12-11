@@ -16,7 +16,7 @@ Update an existing line instead of adding a similar one. Never drop a fact: mark
 Do not copy source code, logs or secrets. Do not use "<!--" markers.
 
 In "edits" propose cleanups of the documents themselves. "old" must be copied exactly and appear once in "file".
-kind "date": only digits of a wrong date change. kind "status": "new" keeps all of "old" and adds a note.
+kind "date": only digits of a wrong date change. kind "status": "new" keeps all of "old" and adds only a short note saying it is superseded or obsolete, and by what.
 kind "duplicate": "new" is empty and the same text exists elsewhere. kinds "rewrite" and "delete" wait for approval."""
 
 

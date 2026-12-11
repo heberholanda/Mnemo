@@ -4,6 +4,8 @@ import re
 from . import common, project
 
 COMMIT_MESSAGE = "docs: mnemo curation"
+STATUS_WORDS = re.compile(r"superseded|replaced|obsolete|substitu|obsolet|reemplaz", re.I)
+MAX_STATUS_NOTE = 100
 
 
 def _squash(text: str) -> str:
@@ -18,7 +20,9 @@ def automatic(edit: dict, docs: dict) -> bool:
     if edit["kind"] == "date":
         return re.sub(r"\d", "", old) == re.sub(r"\d", "", new)
     if edit["kind"] == "status":
-        return old.strip() in new
+        # The original line stays whole; only a short "superseded/obsolete" note is added.
+        note = new.replace(old.strip(), "", 1)
+        return old.strip() in new and len(note) <= MAX_STATUS_NOTE and bool(STATUS_WORDS.search(note))
     if edit["kind"] == "duplicate":
         needle = _squash(old)
         return not new.strip() and len(needle) >= 20 and sum(_squash(d).count(needle) for d in docs.values()) >= 2

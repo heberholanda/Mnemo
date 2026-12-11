@@ -19,6 +19,8 @@ class RulesTest(MnemoTest):
         docs = project.documents(self.repo())
         self.assertFalse(rules.automatic(edit("rewrite", "- Use SQLite", "- Use Postgres"), docs))
         self.assertFalse(rules.automatic(edit("status", "- Use SQLite", "- Use Postgres"), docs))
+        self.assertFalse(rules.automatic(edit("status", "- Use SQLite", "- Use SQLite (please add a date)"), docs))
+        self.assertTrue(rules.automatic(edit("status", "- Use SQLite", "- Use SQLite (superseded by 2026-02-01)"), docs))
         self.assertFalse(rules.automatic(edit("date", "- Use SQLite", ""), docs))
         self.assertFalse(rules.automatic(edit("duplicate", "- Use SQLite", ""), docs))
         self.assertFalse(rules.automatic(edit("delete", "", ""), docs))
